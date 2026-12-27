@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VigoSocial — Connect & Share</title>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --primary: #1877f2;
+      --primary-dark: #145dbf;
+      --text: #1c1e21;
+      --muted: #65676b;
+      --border: #e4e6eb;
+      --danger: #e41e3f;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 70px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-ghost {
+      background: #e4e6eb;
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: #fde8ec;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 600px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    /* Composer */
+    .composer textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      resize: vertical;
+      min-height: 76px;
+      outline: none;
+    }
+
+    .composer textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      background: #e7f3ff;
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    #imagePreview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Post Card */
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .author-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .post-time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .post-text {
+      font-size: 15px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+
+    .post-img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: var(--bg);
+    }
+
+    .action-btn.liked {
+      color: var(--primary);
+      background: #e7f3ff;
+    }
+
+    /* Comments */
+    .comments-box {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: none;
+    }
+
+    .comments-box.open {
+      display: block;
+    }
+
+    .comment-item {
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">VigoSocial</div>
+    <div class="top-actions" id="authArea"></div>
+  </header>
+
+  <main class="container">
+    <!-- User Profile Banner (when logged in) -->
+    <div class="card" id="userBanner" style="display:none;">
+      <div class="author-wrap" style="justify-content:space-between;">
+        <div class="author-wrap">
+          <div class="avatar" id="bannerAvatar">U</div>
+          <div>
+            <div class="author-name" id="bannerName">User</div>
+            <div class="post-time" id="bannerStats">0 টি পোস্ট</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" onclick="logout()">লগআউট</button>
+      </div>
+    </div>
+
+    <!-- Post Composer -->
+    <section class="card composer">
+      <textarea id="postText" placeholder="তোমার মনে কী চলছে? কিছু লিখো..."></textarea>
+      <img id="imagePreview" alt="Preview" />
+      <div class="composer-footer">
+        <label class="file-label">
+          📷 ছবি যোগ করো
+          <input type="file" id="postImageInput" accept="image/*" hidden />
+        </label>
+        <button class="btn btn-primary" onclick="createPost()">পোস্ট করো</button>
+      </div>
+    </section>
+
+    <!-- Feed -->
+    <section id="feed"></section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h2 id="modalTitle">VigoSocial-এ যোগ দাও</h2>
+      <p id="modalSub">সহজ অ্যাকাউন্ট খুলে পোস্ট, লাইক ও কমেন্ট করো।</p>
+
+      <div class="field" id="nameField">
+        <label>তোমার নাম</label>
+        <input type="text" id="authName" placeholder="যেমন: নাহিদ ইসলাম" />
+      </div>
+
+      <div class="field">
+        <label>ইমেইল</label>
+        <input type="email" id="authEmail" placeholder="example@gmail.com" />
+      </div>
+
+      <div class="field">
+        <label>পাসওয়ার্ড</label>
+        <input type="password" id="authPass" placeholder="কমপক্ষে ৬ অক্ষর" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:6px;" id="authSubmitBtn" onclick="handleAuth()">
+        অ্যাকাউন্ট খোলো
+      </button>
+
+      <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="loginWithGoogle()">
+        Google দিয়ে লগইন
+      </button>
+
+      <div class="modal-footer">
+        <button class="link-btn" id="switchModeBtn" onclick="toggleAuthMode()">আগে থেকেই অ্যাকাউন্ট আছে? লগইন</button>
+        <button class="link-btn" style="color:#65676b;" onclick="closeAuthModal()">বন্ধ করো</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+      arrayUnion,
+      arrayRemove
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCp0h73uPOvMaoTk4M_N1j-WBirWY3K8pk",
+      authDomain: "play-vigo.firebaseapp.com",
+      projectId: "play-vigo",
+      storageBucket: "play-vigo.firebasestorage.app",
+      messagingSenderId: "354574415688",
+      appId: "1:354574415688:web:8b756d140a41297d31257d",
+      measurementId: "G-7F9PYQL6Z8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let authMode = "signup";
+    let currentUser = null;
+    let postsCache = [];
+    let selectedImageData = "";
+    const openCommentsSet = new Set();
+
+    function formatTime(ts) {
+      if (!ts) return "এখনই";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleString("bn-BD", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.openAuthModal = function (mode = "signup") {
+      authMode = mode;
+      updateModalUI();
+      document.getElementById("authModal").classList.add("open");
+    };
+
+    window.closeAuthModal = function () {
+      document.getElementById("authModal").classList.remove("open");
+    };
+
+    window.toggleAuthMode = function () {
+      authMode = authMode === "signup" ? "login" : "signup";
+      updateModalUI();
+    };
+
+    function updateModalUI() {
+      const isSignup = authMode === "signup";
+      document.getElementById("modalTitle").textContent = isSignup ? "VigoSocial-এ যোগ দাও" : "লগইন করো";
+      document.getElementById("modalSub").textContent = isSignup
+        ? "Firebase অ্যাকাউন্ট খুলে পোস্ট, লাইক ও কমেন্ট করো।"
+        : "তোমার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করো।";
+      document.getElementById("nameField").style.display = isSignup ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "অ্যাকাউন্ট খোলো" : "লগইন";
+      document.getElementById("switchModeBtn").textContent = isSignup
+        ? "আগে থেকেই অ্যাকাউন্ট আছে? লগইন"
+        : "নতুন অ্যাকাউন্ট খুলতে চাও? সাইনআপ";
+    }
+
+    window.handleAuth = async function () {
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value.trim();
+
+      if (!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড দাও।");
+      if (pass.length < 6) return alert("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+
+      try {
+        if (authMode === "signup") {
+          if (!name) return alert("তোমার নাম লিখো।");
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+        closeAuthModal();
+      } catch (err) {
+        alert("Auth সমস্যা: " + (err.message || err.code));
+      }
+    };
+
+    window.loginWithGoogle = async function () {
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        closeAuthModal();
+      } catch (err) {
+        alert("Google লগইন সমস্যা: " + (err.message || err.code));
+      }
+    };
+
+    window.logout = async function () {
+      await signOut(auth);
+    };
+
+    document.getElementById("postImageInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 700 * 1024) {
+        alert("ছবিটা একটু বড় (৭০০ KB-এর নিচে ছোট ছবি দিলে ভালো হবে)।");
+      }
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        selectedImageData = ev.target.result;
+        const img = document.getElementById("imagePreview");
+        img.src = selectedImageData;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.createPost = async function () {
+      if (!currentUser) return openAuthModal("signup");
+
+      const textEl = document.getElementById("postText");
+      const text = textEl.value.trim();
+      if (!text && !selectedImageData) {
+        return alert("পোস্ট করার জন্য কিছু লিখো অথবা একটা ছবি যোগ করো।");
+      }
+
+      try {
+        await addDoc(collection(db, "posts"), {
+          authorId: currentUser.uid,
+          authorName: currentUser.displayName || currentUser.email || "User",
+          text,
+          image: selectedImageData,
+          likes: [],
+          comments: [],
+          createdAt: serverTimestamp()
+        });
+
+        textEl.value = "";
+        selectedImageData = "";
+        document.getElementById("postImageInput").value = "";
+        const img = document.getElementById("imagePreview");
+        img.src = "";
+        img.style.display = "none";
+      } catch (err) {
+        alert("পোস্ট করা যায়নি: " + (err.message || err.code));
+      }
+    };
+
+    window.toggleLike = async function (postId) {
+      if (!currentUser) return openAuthModal("login");
+      const post = postsCache.find(p => p.id === postId);
+      if (!post) return;
+
+      const liked = (post.likes || []).includes(currentUser.uid);
+      const ref = doc(db, "posts", postId);
+      await updateDoc(ref, {
+        likes: liked ? arrayRemove(currentUser.uid) : arrayUnion(currentUser.uid)
+      });
+    };
+
+    window.deletePost = async function (postId) {
+      if (!currentUser) return;
+      if (!confirm("পোস্টটা মুছে ফেলতে চাও?")) return;
+      await deleteDoc(doc(db, "posts", postId));
+    };
+
+    window.toggleComments = function (postId) {
+      if (openCommentsSet.has(postId)) openCommentsSet.delete(postId);
+      else openCommentsSet.add(postId);
+      renderFeed();
+    };
+
+    window.addComment = async function (event, postId) {
+      event.preventDefault();
+      if (!currentUser) return openAuthModal("login");
+
+      const input = document.getElementById("cinput-" + postId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const ref = doc(db, "posts", postId);
+      await updateDoc(ref, {
+        comments: arrayUnion({
+          authorName: currentUser.displayName || currentUser.email || "User",
+          text,
+          createdAt: new Date().toISOString()
+        })
+      });
+      openCommentsSet.add(postId);
+      input.value = "";
+    };
+
+    function renderHeader() {
+      const authArea = document.getElementById("authArea");
+      const banner = document.getElementById("userBanner");
+
+      if (currentUser) {
+        const displayName = currentUser.displayName || currentUser.email || "User";
+        authArea.innerHTML = `<span style="font-size:14px; font-weight:600;">${escapeHTML(displayName)}</span>`;
+        banner.style.display = "block";
+        document.getElementById("bannerAvatar").textContent = displayName.charAt(0).toUpperCase();
+        document.getElementById("bannerName").textContent = displayName;
+        const myPostsCount = postsCache.filter(p => p.authorId === currentUser.uid).length;
+        document.getElementById("bannerStats").textContent = `${myPostsCount} টি পোস্ট`;
+      } else {
+        authArea.innerHTML = `
+          <button class="btn btn-ghost" onclick="openAuthModal('login')">লগইন</button>
+          <button class="btn btn-primary" onclick="openAuthModal('signup')">সাইনআপ</button>
+        `;
+        banner.style.display = "none";
+      }
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById("feed");
+
+      if (!postsCache.length) {
+        feed.innerHTML = `<div class="card empty-state">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি তুমিই করো!</div>`;
+        return;
+      }
+
+      feed.innerHTML = postsCache.map(post => {
+        const likes = post.likes || [];
+        const comments = post.comments || [];
+        const isLiked = currentUser ? likes.includes(currentUser.uid) : false;
+        const isOwner = currentUser && currentUser.uid === post.authorId;
+        const isOpen = openCommentsSet.has(post.id);
+
+        const commentsHTML = comments.map(c => `
+          <div class="comment-item">
+            <strong>${escapeHTML(c.authorName)}:</strong> ${escapeHTML(c.text)}
+          </div>
+        `).join("");
+
+        return `
+          <article class="card">
+            <div class="post-header">
+              <div class="author-wrap">
+                <div class="avatar">${escapeHTML((post.authorName || "U").charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="author-name">${escapeHTML(post.authorName)}</div>
+                  <div class="post-time">${formatTime(post.createdAt)}</div>
+                </div>
+              </div>
+              ${isOwner ? `<button class="btn btn-danger" onclick="deletePost('${post.id}')">ডিলিট</button>` : ""}
+            </div>
+
+            ${post.text ? `<p class="post-text">${escapeHTML(post.text)}</p>` : ""}
+            ${post.image ? `<img class="post-img" src="${post.image}" alt="Post image" />` : ""}
+
+            <div class="post-actions">
+              <button class="action-btn ${isLiked ? "liked" : ""}" onclick="toggleLike('${post.id}')">
+                👍 লাইক (${likes.length})
+              </button>
+              <button class="action-btn" onclick="toggleComments('${post.id}')">
+                💬 কমেন্ট (${comments.length})
+              </button>
+            </div>
+
+            <div class="comments-box ${isOpen ? "open" : ""}" id="comments-${post.id}">
+              ${commentsHTML || `<div style="font-size:12px; color:#65676b; margin-bottom:6px;">এখনো কোনো কমেন্ট নেই।</div>`}
+              <form class="comment-form" onsubmit="addComment(event, '${post.id}')">
+                <input type="text" id="cinput-${post.id}" placeholder="কমেন্ট লিখো..." />
+                <button class="btn btn-primary" type="submit" style="padding:6px 12px; font-size:13px;">পাঠাও</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      renderHeader();
+      renderFeed();
+    });
+
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+    onSnapshot(
+      q,
+      (snap) => {
+        postsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderHeader();
+        renderFeed();
+      },
+      (err) => {
+        document.getElementById("feed").innerHTML =
+          `<div class="card empty-state">Firestore লোড হচ্ছে না: ${escapeHTML(err.message)}</div>`;
+      }
+    );
+  </script>
+</body>
+</html>
